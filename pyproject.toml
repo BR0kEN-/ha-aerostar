@@ -1,6 +1,6 @@
 [project]
 name = "ha-aerostar"
-version = "0.1.0"
+version = "0.1.1"
 description = "Home Assistant custom component: Aerostar"
 readme = "README.md"
 requires-python = ">=3.13.2"

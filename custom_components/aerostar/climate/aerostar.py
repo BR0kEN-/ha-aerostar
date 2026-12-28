@@ -100,14 +100,19 @@ _ATTRS_VIRTUAL: Final = (
     (ATTR_ELECTRIC_HEATER_2,    ATTR_EXTERNAL_ELECTRIC_HEATER_2,    True),
 )
 
+# Home Assistant 2026.11 introduced the native temperature properties.
+_NATIVE_TEMPERATURES: Final = hasattr(ClimateEntity, "native_temperature_unit")
+_TARGET_TEMPERATURE: Final = "native_target_temperature" if _NATIVE_TEMPERATURES else "target_temperature"
+_CURRENT_TEMPERATURE: Final = "native_current_temperature" if _NATIVE_TEMPERATURES else ATTR_CURRENT_TEMPERATURE
+
 _ATTRS_EXTERNAL: Final = (
     (ATTR_FAN_MODE,             ATTR_EXTERNAL_FAN_SPEED,            None,                   FAN_MODES),
     (ATTR_HVAC_MODE,            ATTR_EXTERNAL_SEASON,               None,                   HVAC_MODES),
     (ATTR_HVAC_ACTION,          ATTR_EXTERNAL_SYSTEM_STATE,         None,                   HVAC_ACTIONS),
     # Type: `float`.
-    (ATTR_TEMPERATURE,          ATTR_EXTERNAL_TARGET_TEMPERATURE,   "target_temperature",   None),
+    (ATTR_TEMPERATURE,          ATTR_EXTERNAL_TARGET_TEMPERATURE,   _TARGET_TEMPERATURE,    None),
     # Type: `float`.
-    (ATTR_CURRENT_TEMPERATURE,  ATTR_EXTERNAL_SUPPLY_TEMPERATURE,   None,                   None),
+    (ATTR_CURRENT_TEMPERATURE,  ATTR_EXTERNAL_SUPPLY_TEMPERATURE,   _CURRENT_TEMPERATURE,   None),
 )
 
 
@@ -221,7 +226,10 @@ class AerostarVentilationClimate(AerostarVentilationEntity, ClimateEntity):
         FAN_HIGH,
     ]
 
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
+    if _NATIVE_TEMPERATURES:
+        _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
+    else:
+        _attr_temperature_unit = UnitOfTemperature.CELSIUS
 
     def __init__(self, coordinator: AerostarVentilationCoordinator) -> None:
         super().__init__(coordinator.config["instance"]["Name"], coordinator)
